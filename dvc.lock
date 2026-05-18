@@ -1,0 +1,124 @@
+schema: '2.0'
+stages:
+  parse_pdf:
+    cmd: PYTHONPATH=. python scripts/parse_pdf.py
+    deps:
+    - path: app/rag/pdf_parser.py
+      hash: md5
+      md5: e2885b1c98a8cd00fdbe371084601433
+      size: 531
+    - path: data/raw/Блок_1.pdf
+      hash: md5
+      md5: 0480f4e93250adf96c9e4963045fb05b
+      size: 6997135
+    - path: data/raw/конспект по курсу.pdf
+      hash: md5
+      md5: 34c38750e9a622b49e89046171d1c0f1
+      size: 122351331
+    - path: params.yaml
+      hash: md5
+      md5: ee442c092f799cd749b1426be142e69d
+      size: 637
+    - path: scripts/parse_pdf.py
+      hash: md5
+      md5: 4a8e17d8d56e383112a1c0a3ac9fe2fa
+      size: 859
+    outs:
+    - path: data/parsed/pages.jsonl
+      hash: md5
+      md5: 94119098d6bcb19cdf2bc651bd9687cf
+      size: 518123
+  make_chunks:
+    cmd: PYTHONPATH=. python scripts/make_chunks.py
+    deps:
+    - path: app/rag/chunker.py
+      hash: md5
+      md5: 1a2f48ee5bf592117ac878ec9f9a9672
+      size: 635
+    - path: data/parsed/pages.jsonl
+      hash: md5
+      md5: 94119098d6bcb19cdf2bc651bd9687cf
+      size: 518123
+    - path: params.yaml
+      hash: md5
+      md5: ee442c092f799cd749b1426be142e69d
+      size: 637
+    - path: scripts/make_chunks.py
+      hash: md5
+      md5: ede46accf5a5b2a9b8637405b4e955fa
+      size: 1058
+    params:
+      params.yaml:
+        chunking.chunk_size_chars: 3500
+        chunking.overlap_chars: 500
+    outs:
+    - path: data/processed/chunks.jsonl
+      hash: md5
+      md5: b6f575c36bb4ed17256061c47caeaede
+      size: 537895
+  build_embeddings:
+    cmd: PYTHONPATH=. python scripts/build_embeddings.py
+    deps:
+    - path: app/rag/embedder.py
+      hash: md5
+      md5: bd5363da87457c15e28b42394f37350a
+      size: 495
+    - path: data/processed/chunks.jsonl
+      hash: md5
+      md5: b6f575c36bb4ed17256061c47caeaede
+      size: 537895
+    - path: params.yaml
+      hash: md5
+      md5: ee442c092f799cd749b1426be142e69d
+      size: 637
+    - path: scripts/build_embeddings.py
+      hash: md5
+      md5: 3b2048b820a9fe25922dc1262006d615
+      size: 1313
+    params:
+      params.yaml:
+        embedding.batch_size: 32
+        embedding.model_name: 
+          sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+    outs:
+    - path: data/processed/embeddings.npy
+      hash: md5
+      md5: 52f50a933e86dc60597e7e37e4de5815
+      size: 491648
+    - path: data/processed/metadata.jsonl
+      hash: md5
+      md5: b6f575c36bb4ed17256061c47caeaede
+      size: 537895
+  upload_qdrant:
+    cmd: PYTHONPATH=. python scripts/upload_qdrant.py
+    deps:
+    - path: app/rag/vector_store.py
+      hash: md5
+      md5: a70c2d7e3dc8177c9a49916e5a58e91c
+      size: 1676
+    - path: data/processed/embeddings.npy
+      hash: md5
+      md5: 52f50a933e86dc60597e7e37e4de5815
+      size: 491648
+    - path: data/processed/metadata.jsonl
+      hash: md5
+      md5: b6f575c36bb4ed17256061c47caeaede
+      size: 537895
+    - path: params.yaml
+      hash: md5
+      md5: ee442c092f799cd749b1426be142e69d
+      size: 637
+    - path: scripts/upload_qdrant.py
+      hash: md5
+      md5: 6387bdde162149b94774e58f1810aab6
+      size: 1019
+    params:
+      params.yaml:
+        qdrant.collection_name: ml_dl_knowledge_base
+        qdrant.url: http://localhost:6333
+        qdrant.vector_size: 384
+    outs:
+    - path: data/processed/qdrant_upload_done.txt
+      hash: md5
+      md5: 444bcb3a3fcf8389296c49467f27e1d6
+      size: 2

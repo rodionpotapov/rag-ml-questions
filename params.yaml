@@ -1,0 +1,38 @@
+paths:
+  raw_dir: data/raw
+  parsed_pages: data/parsed/pages.jsonl
+  chunks: data/processed/chunks.jsonl
+  embeddings: data/processed/embeddings.npy
+  metadata: data/processed/metadata.jsonl
+
+chunking:
+  chunk_size_chars: 3500
+  overlap_chars: 500
+
+embedding:
+  model_name: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  batch_size: 32
+
+qdrant:
+  url: http://localhost:6333
+  collection_name: ml_dl_knowledge_base
+  vector_size: 384
+
+retrieval:
+  top_k: 3
+
+llm:
+  model_name: qwen2.5:1.5b-instruct
+  temperature: 0.0
+
+
+clickhouse:
+  host: localhost
+  port: 8123
+  database: default
+  username: default
+  password: password
+
+
+ollama:
+  host: http://localhost:11434
