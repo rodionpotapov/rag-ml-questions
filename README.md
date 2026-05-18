@@ -24,35 +24,45 @@ PDF -> parsing -> chunks -> embeddings -> Qdrant -> retrieval -> Ollama LLM -> a
 - DVC
 - Docker Compose
 
-## Основные компоненты
+## Быстрый запуск
 
-- `app/rag/pdf_parser.py` - парсинг PDF по страницам
-- `app/rag/chunker.py` - нарезка текста на chunks
-- `app/rag/embedder.py` - построение embeddings
-- `app/rag/vector_store.py` - работа с Qdrant
-- `app/rag/retriever.py` - поиск релевантных chunks
-- `app/rag/generator.py` - генерация ответа через Ollama
-- `app/rag/pipeline.py` - общий RAG pipeline
-- `app/logging/clickhouse_logger.py` - логирование запросов в ClickHouse
-
-## Запуск локально
-
-Поднять инфраструктуру:
+Клонировать проект:
 
 ```bash
-docker compose up -d qdrant clickhouse ollama
+git clone https://github.com/rodionpotapov/rag-ml-questions.git
+cd rag-ml-questions
 ```
 
-Скачать LLM:
+Положить PDF-файлы в папку:
 
-```bash
-docker exec -it rag_ollama ollama pull qwen2.5:1.5b-instruct
+```text
+data/raw/
 ```
 
-Запустить API локально:
+Запустить весь проект:
 
 ```bash
-PYTHONPATH=. python -m uvicorn app.main:app --reload
+docker compose up --build
+```
+
+При первом запуске сервис автоматически:
+
+```text
+1. поднимет Qdrant
+2. поднимет ClickHouse
+3. поднимет Ollama
+4. скачает LLM
+5. распарсит PDF
+6. нарежет текст на chunks
+7. построит embeddings
+8. загрузит embeddings в Qdrant
+9. запустит FastAPI
+```
+
+API будет доступно здесь:
+
+```text
+http://127.0.0.1:8000/docs
 ```
 
 Проверка:
@@ -61,7 +71,7 @@ PYTHONPATH=. python -m uvicorn app.main:app --reload
 curl http://127.0.0.1:8000/health
 ```
 
-Запрос:
+Пример запроса:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/ask \
@@ -69,39 +79,23 @@ curl -X POST http://127.0.0.1:8000/ask \
   -d '{"question": "что такое BERT?"}'
 ```
 
-## DVC pipeline
-
-Запуск полного пайплайна обработки данных:
-
-```bash
-dvc repro
-```
-
-Стадии:
-
-```text
-parse_pdf -> make_chunks -> build_embeddings -> upload_qdrant
-```
-
-## Docker Compose
-
-Полный запуск всех сервисов:
-
-```bash
-docker compose up --build
-```
-
-На машинах с 8 GB RAM полный запуск может быть тяжёлым. Для разработки лучше запускать API локально, а Qdrant/ClickHouse/Ollama через Docker.
-
 ## API
 
 ### GET `/health`
 
 Проверка работы сервиса.
 
+Ответ:
+
+```json
+{
+  "status": "ok"
+}
+```
+
 ### POST `/ask`
 
-Пример body:
+Body:
 
 ```json
 {
@@ -109,7 +103,7 @@ docker compose up --build
 }
 ```
 
-Пример ответа:
+Ответ:
 
 ```json
 {
@@ -122,6 +116,22 @@ docker compose up --build
     }
   ]
 }
+```
+
+## DVC pipeline
+
+DVC pipeline запускается автоматически при старте контейнера `api`.
+
+Ручной запуск:
+
+```bash
+dvc repro
+```
+
+Стадии:
+
+```text
+parse_pdf -> make_chunks -> build_embeddings -> upload_qdrant
 ```
 
 ## Логи
@@ -139,4 +149,5 @@ curl "http://localhost:8123/?user=default&password=password&query=SELECT%20times
 - Картинки из PDF не обрабатываются
 - Качество ответа зависит от качества найденных chunks
 - Локальная LLM `qwen2.5:1.5b-instruct` лёгкая, но может ошибаться
-- На слабых машинах генерация может быть медленной
+- Первый запуск может быть долгим из-за скачивания модели и построения embeddings
+- На машинах с 8 GB RAM полный Docker Compose может работать медленно
