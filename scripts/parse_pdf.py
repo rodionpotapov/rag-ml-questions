@@ -2,14 +2,14 @@ import json
 from pathlib import Path
 
 import yaml
+from app.config import load_params
 
 from app.rag.pdf_parser import parse_pdf
 
 
-def main() -> None:
-    with open("params.yaml", "r", encoding="utf-8") as f:
-        params = yaml.safe_load(f)
 
+def main() -> None:
+    params = load_params()
     raw_dir = Path(params["paths"]["raw_dir"])
     output_path = Path(params["paths"]["parsed_pages"])
 

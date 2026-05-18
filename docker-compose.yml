@@ -42,5 +42,8 @@ services:
       - .:/app
     environment:
       PYTHONPATH: /app
-      PARAMS_PATH: params.docker.yaml
-    command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+      QDRANT_URL: http://qdrant:6333
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 8123
+      OLLAMA_HOST: http://ollama:11434
+    command: sh -c "python -m scripts.bootstrap && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"

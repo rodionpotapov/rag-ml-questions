@@ -5,11 +5,12 @@ import numpy as np
 import yaml
 
 from app.rag.vector_store import VectorStore
+from app.config import load_params
+
 
 
 def upload_data(params_file: str = "params.yaml") -> None:
-    with open(params_file, "r", encoding="utf-8") as f:
-        params = yaml.safe_load(f)
+    params = load_params()
 
     embeddings_path = Path(params["paths"]["embeddings"])
     metadata_path = Path(params["paths"]["metadata"])

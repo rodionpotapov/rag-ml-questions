@@ -1,21 +1,20 @@
 stages:
   parse_pdf:
-    cmd: PYTHONPATH=. python scripts/parse_pdf.py
+    cmd: python -m scripts.parse_pdf
     deps:
       - scripts/parse_pdf.py
       - app/rag/pdf_parser.py
-      - params.yaml
-      - data/raw/конспект по курсу.pdf
-      - data/raw/Блок_1.pdf
+      - app/config.py
+      - data/raw
     outs:
       - data/parsed/pages.jsonl
 
   make_chunks:
-    cmd: PYTHONPATH=. python scripts/make_chunks.py
+    cmd: python -m scripts.make_chunks
     deps:
       - scripts/make_chunks.py
       - app/rag/chunker.py
-      - params.yaml
+      - app/config.py
       - data/parsed/pages.jsonl
     params:
       - chunking.chunk_size_chars
@@ -24,11 +23,11 @@ stages:
       - data/processed/chunks.jsonl
 
   build_embeddings:
-    cmd: PYTHONPATH=. python scripts/build_embeddings.py
+    cmd: python -m scripts.build_embeddings
     deps:
       - scripts/build_embeddings.py
       - app/rag/embedder.py
-      - params.yaml
+      - app/config.py
       - data/processed/chunks.jsonl
     params:
       - embedding.model_name
@@ -38,15 +37,14 @@ stages:
       - data/processed/metadata.jsonl
 
   upload_qdrant:
-    cmd: PYTHONPATH=. python scripts/upload_qdrant.py
+    cmd: python -m scripts.upload_qdrant
     deps:
       - scripts/upload_qdrant.py
       - app/rag/vector_store.py
-      - params.yaml
+      - app/config.py
       - data/processed/embeddings.npy
       - data/processed/metadata.jsonl
     params:
-      - qdrant.url
       - qdrant.collection_name
       - qdrant.vector_size
     outs:

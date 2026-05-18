@@ -1,52 +1,55 @@
 schema: '2.0'
 stages:
   parse_pdf:
-    cmd: PYTHONPATH=. python scripts/parse_pdf.py
+    cmd: python -m scripts.parse_pdf
     deps:
+    - path: app/config.py
+      hash: md5
+      md5: ae3d1a3113b6c789aa839bd2d01cd852
+      size: 671
+      isexec: true
     - path: app/rag/pdf_parser.py
       hash: md5
-      md5: e2885b1c98a8cd00fdbe371084601433
-      size: 531
-    - path: data/raw/Блок_1.pdf
+      md5: 009038285ff8b56f7a01a2f5042a1c61
+      size: 555
+      isexec: true
+    - path: data/raw
       hash: md5
-      md5: 0480f4e93250adf96c9e4963045fb05b
-      size: 6997135
-    - path: data/raw/конспект по курсу.pdf
-      hash: md5
-      md5: 34c38750e9a622b49e89046171d1c0f1
-      size: 122351331
-    - path: params.yaml
-      hash: md5
-      md5: ee442c092f799cd749b1426be142e69d
-      size: 637
+      md5: e8d243908a76e3f6d06601a5069430e5.dir
+      size: 129348750
+      nfiles: 5
     - path: scripts/parse_pdf.py
       hash: md5
-      md5: 4a8e17d8d56e383112a1c0a3ac9fe2fa
-      size: 859
+      md5: 0c32069c75ed40cf18003a02c923a3f0
+      size: 863
+      isexec: true
     outs:
     - path: data/parsed/pages.jsonl
       hash: md5
       md5: 94119098d6bcb19cdf2bc651bd9687cf
       size: 518123
   make_chunks:
-    cmd: PYTHONPATH=. python scripts/make_chunks.py
+    cmd: python -m scripts.make_chunks
     deps:
+    - path: app/config.py
+      hash: md5
+      md5: ae3d1a3113b6c789aa839bd2d01cd852
+      size: 671
+      isexec: true
     - path: app/rag/chunker.py
       hash: md5
-      md5: 1a2f48ee5bf592117ac878ec9f9a9672
-      size: 635
+      md5: 66c8546beebe1cc794c192f78b603981
+      size: 654
+      isexec: true
     - path: data/parsed/pages.jsonl
       hash: md5
       md5: 94119098d6bcb19cdf2bc651bd9687cf
       size: 518123
-    - path: params.yaml
-      hash: md5
-      md5: ee442c092f799cd749b1426be142e69d
-      size: 637
     - path: scripts/make_chunks.py
       hash: md5
-      md5: ede46accf5a5b2a9b8637405b4e955fa
-      size: 1058
+      md5: 054684aec84fd32d2e8c217f61c6eafd
+      size: 1065
+      isexec: true
     params:
       params.yaml:
         chunking.chunk_size_chars: 3500
@@ -57,24 +60,27 @@ stages:
       md5: b6f575c36bb4ed17256061c47caeaede
       size: 537895
   build_embeddings:
-    cmd: PYTHONPATH=. python scripts/build_embeddings.py
+    cmd: python -m scripts.build_embeddings
     deps:
+    - path: app/config.py
+      hash: md5
+      md5: ae3d1a3113b6c789aa839bd2d01cd852
+      size: 671
+      isexec: true
     - path: app/rag/embedder.py
       hash: md5
-      md5: bd5363da87457c15e28b42394f37350a
-      size: 495
+      md5: 1ebe9c547b1ef541e8e74b946049c2a1
+      size: 511
+      isexec: true
     - path: data/processed/chunks.jsonl
       hash: md5
       md5: b6f575c36bb4ed17256061c47caeaede
       size: 537895
-    - path: params.yaml
-      hash: md5
-      md5: ee442c092f799cd749b1426be142e69d
-      size: 637
     - path: scripts/build_embeddings.py
       hash: md5
-      md5: 3b2048b820a9fe25922dc1262006d615
-      size: 1313
+      md5: f8c6d310bcfef6e3c6f51ad9c9b49d9c
+      size: 1326
+      isexec: true
     params:
       params.yaml:
         embedding.batch_size: 32
@@ -83,39 +89,41 @@ stages:
     outs:
     - path: data/processed/embeddings.npy
       hash: md5
-      md5: 52f50a933e86dc60597e7e37e4de5815
+      md5: a628f5d5e3f5671f226bb13777ec9c0c
       size: 491648
     - path: data/processed/metadata.jsonl
       hash: md5
       md5: b6f575c36bb4ed17256061c47caeaede
       size: 537895
   upload_qdrant:
-    cmd: PYTHONPATH=. python scripts/upload_qdrant.py
+    cmd: python -m scripts.upload_qdrant
     deps:
+    - path: app/config.py
+      hash: md5
+      md5: ae3d1a3113b6c789aa839bd2d01cd852
+      size: 671
+      isexec: true
     - path: app/rag/vector_store.py
       hash: md5
-      md5: a70c2d7e3dc8177c9a49916e5a58e91c
-      size: 1676
+      md5: daf46a5ccbbf9944518e9119ad9b59b9
+      size: 1726
+      isexec: true
     - path: data/processed/embeddings.npy
       hash: md5
-      md5: 52f50a933e86dc60597e7e37e4de5815
+      md5: a628f5d5e3f5671f226bb13777ec9c0c
       size: 491648
     - path: data/processed/metadata.jsonl
       hash: md5
       md5: b6f575c36bb4ed17256061c47caeaede
       size: 537895
-    - path: params.yaml
-      hash: md5
-      md5: ee442c092f799cd749b1426be142e69d
-      size: 637
     - path: scripts/upload_qdrant.py
       hash: md5
-      md5: 6387bdde162149b94774e58f1810aab6
-      size: 1019
+      md5: d255b6f7a9e996a24658103c1a91776a
+      size: 1029
+      isexec: true
     params:
       params.yaml:
         qdrant.collection_name: ml_dl_knowledge_base
-        qdrant.url: http://localhost:6333
         qdrant.vector_size: 384
     outs:
     - path: data/processed/qdrant_upload_done.txt

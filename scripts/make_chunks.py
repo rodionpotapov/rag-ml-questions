@@ -4,11 +4,11 @@ from pathlib import Path
 import yaml
 
 from app.rag.chunker import chunk_page
+from app.config import load_params
 
 
 def main() -> None:
-    with open("params.yaml", "r", encoding="utf-8") as f:
-        params = yaml.safe_load(f)
+    params = load_params()
 
     input_path = Path(params["paths"]["parsed_pages"])
     output_path = Path(params["paths"]["chunks"])

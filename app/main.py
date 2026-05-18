@@ -10,19 +10,13 @@ import time
 import datetime
 import yaml
 import os
-
+from app.config import load_params
 
 app = FastAPI()
 
 @app.get('/health')
 async def health():
     return {'status': 'ok'}
-
-
-def load_params():
-    params_path = os.getenv("PARAMS_PATH", "params.yaml")
-    with open(params_path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
 
 def build_pipeline():
     params = load_params()

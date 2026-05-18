@@ -5,11 +5,11 @@ import numpy as np
 import yaml
 
 from app.rag.embedder import Embedder
+from app.config import load_params
 
 
 def create_embeddings() -> None:
-    with open("params.yaml", "r", encoding="utf-8") as f:
-        params = yaml.safe_load(f)
+    params = load_params()
 
     chunks_path = Path(params["paths"]["chunks"])
     embeddings_path = Path(params["paths"]["embeddings"])
