@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic
+pyyaml
+pymupdf
+sentence-transformers
+torch
+numpy
+qdrant-client
+ollama
+clickhouse-connect
+tqdm

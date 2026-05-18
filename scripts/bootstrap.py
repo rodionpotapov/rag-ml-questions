@@ -69,7 +69,10 @@ def main() -> None:
     pull_ollama_model(ollama_host, model_name)
 
     print("run dvc repro")
-    subprocess.run([sys.executable, "-m", "dvc", "repro"], check=True)
+    subprocess.run([sys.executable, "-m", "scripts.parse_pdf"], check=True)
+    subprocess.run([sys.executable, "-m", "scripts.make_chunks"], check=True)
+    subprocess.run([sys.executable, "-m", "scripts.build_embeddings"], check=True)
+    subprocess.run([sys.executable, "-m", "scripts.upload_qdrant"], check=True)
 
     print("bootstrap finished")
 
